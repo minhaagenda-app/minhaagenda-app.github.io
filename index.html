@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://wrpgvamvzjvbqgsbbzqi.supabase.co https://nominatim.openstreetmap.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<title>Minha agenda</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+ <symbol id="ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+ <symbol id="par" viewBox="0 0 26 18"><circle cx="9" cy="9" r="7"/><circle cx="17" cy="9" r="7"/></symbol>
+ <symbol id="mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="baixo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="esq" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="dir" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="hoje" viewBox="0 0 24 24"><path d="M5 3v18M10 3v18M5 9h5M5 15h5M14 7h6M14 12h6M14 17h4"/></symbol>
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+ <symbol id="rep" viewBox="0 0 24 24"><path d="M4 11a7 7 0 0 1 7-6h7M15 2l3 3-3 3M20 13a7 7 0 0 1-7 6H6M9 22l-3-3 3-3"/></symbol>
+ <symbol id="aj" viewBox="0 0 24 24"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="3"/><circle cx="9" cy="16" r="3"/></symbol>
+ <symbol id="na" viewBox="0 0 20 26"><path d="M3 5h14l-7 11z"/><path d="M1 17h18M5 21h10" fill="none"/></symbol>
+ <symbol id="lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></symbol>
+ <symbol id="ajuste" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+ <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+</svg>
+<section class="porta" id="porta" aria-label="Entrar" hidden></section>
+<div class="app">
+<main class="tela" id="t-hoje" tabindex="-1"><h1>Abrindo sua agenda</h1><div class="osso" style="margin-top:24px"></div><div class="osso"></div><div class="osso"></div></main>
+<main class="tela" id="t-cal" tabindex="-1" hidden></main>
+<main class="tela" id="t-rot" tabindex="-1" hidden></main>
+<main class="tela" id="t-aj" tabindex="-1" hidden></main>
+<nav class="barra" aria-label="Principal">
+  <button data-tab="hoje" aria-current="page"><svg aria-hidden="true"><use href="#hoje"/></svg>Hoje</button>
+  <button data-tab="cal"><svg aria-hidden="true"><use href="#cal"/></svg>Calendário</button>
+  <button class="criar" id="criar" aria-label="Criar item"><svg aria-hidden="true"><use href="#mais"/></svg></button>
+  <button data-tab="rot"><svg aria-hidden="true"><use href="#rep"/></svg>Rotina</button>
+  <button data-tab="aj"><svg aria-hidden="true"><use href="#aj"/></svg>Ajustes</button>
+</nav>
+</div>
+
+<dialog id="folha" aria-labelledby="f-tit">
+  <div class="f-topo"><h2 id="f-tit">Criar</h2><button class="ic" data-a="fecharForm" aria-label="Fechar"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
+  <form class="f-corpo" id="form" novalidate>
+    <textarea class="frase" id="i-frase" rows="1" aria-label="O que você vai fazer?" placeholder="Dentista terça às 15h" autocomplete="off" enterkeyhint="done"></textarea>
+    <p class="sec" id="f-dica" aria-live="polite"></p>
+    <div id="f-ia" class="grade" hidden></div>
+    <div class="seg" id="i-tipo" role="group" aria-label="Tipo" style="grid-auto-columns:auto"><button type="button" data-v="compromisso">Compromisso</button><button type="button" data-v="tarefa">Tarefa</button><button type="button" data-v="exame">Exame</button></div>
+    <div class="campo" style="margin-top:6px"><label for="i-date">Data</label><input id="i-date" type="date"></div>
+    <div class="campo"><span>Hora</span><div class="horas"><input id="i-time" type="time" aria-label="Começa às"><span class="sec">até</span><input id="i-end" type="time" aria-label="Termina às"></div></div>
+    <div id="f-conf" aria-live="polite"></div>
+    <div class="seg" id="i-shared" role="group" aria-label="Quem vê" style="margin-top:14px"><button type="button" data-v=""><span class="sinal"></span>Meu</button><button type="button" class="cj" data-v="1"><svg aria-hidden="true"><use href="#par"/></svg>Em conjunto</button></div>
+    <p class="sec" id="f-dono"></p>
+    <div id="f-exame" hidden>
+      <div class="campo"><label for="i-fast">Jejum</label><input id="i-fast" type="number" inputmode="numeric" min="0" max="48" placeholder="Horas, se o laboratório pediu"></div>
+      <div class="campo"><label for="i-prep">Preparo</label><textarea id="i-prep" rows="1" placeholder="O que o laboratório orientou"></textarea></div>
+      <div class="campo"><label for="i-docs">Levar</label><textarea id="i-docs" rows="2" placeholder="Um por linha: pedido, documento"></textarea></div>
+      <div class="campo"><label for="i-phone">Telefone</label><input id="i-phone" type="tel" autocomplete="off"></div>
+      <div class="campo" id="f-res"><label for="i-result">Resultado em</label><input id="i-result" type="date"></div>
+      <p class="sec">Confirme o preparo com o laboratório.</p>
+    </div>
+    <details id="f-mais"><summary><span>Mais opções<span class="sec" id="f-mais-r"></span></span><svg aria-hidden="true"><use href="#baixo"/></svg></summary>
+    <div class="campo"><label for="i-rep">Repetir</label><div class="sel"><select id="i-rep"><option value="">Não repete</option><option value="d">Todo dia</option><option value="u">Segunda a sexta</option><option value="w">Dias da semana</option><option value="m">Todo mês</option><option value="y">Todo ano</option><option value="x" hidden></option></select><svg aria-hidden="true"><use href="#baixo"/></svg></div></div>
+    <div id="f-rep" hidden><div class="ds" id="i-days"></div><div class="campo"><label for="i-until">Termina em</label><input id="i-until" type="date"></div><label class="op"><input type="checkbox" id="i-routine"><span>Faz parte da minha rotina</span></label></div>
+    <div class="campo"><span>Lembrar</span><div class="chips" id="i-rem" role="group" aria-label="Lembretes"></div></div>
+    <div class="campo"><label for="i-place">Local</label><input id="i-place" autocomplete="off" placeholder="Opcional"></div>
+    <button type="button" class="link" id="b-end" data-a="endereco">Buscar endereço</button><div id="f-end" aria-live="polite"></div>
+    <label class="op"><input type="checkbox" id="i-top"><span>Destacar como importante</span></label>
+    <div class="campo"><label for="i-notes">Observações</label><textarea id="i-notes" rows="1" placeholder="Opcional"></textarea></div>
+    </details>
+  </form>
+  <div class="f-pe"><div id="f-erro" role="alert"></div><button class="bt cheio" data-a="salvar" id="salvar">Salvar</button></div>
+</dialog>
+<dialog id="painel" aria-labelledby="p-tit">
+  <div class="f-topo"><h2 id="p-tit"></h2><button class="ic" data-a="fechar" aria-label="Fechar"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
+  <div class="f-corpo" id="p-corpo" style="padding-bottom:calc(20px + var(--sab))"></div>
+</dialog>
+<div id="lembrete" class="lembrete" role="alertdialog" aria-labelledby="l-tit" popover="manual"></div>
+<div id="toast" class="toast" role="status" popover="manual"></div>
+<script src="nuvem.js"></script>
+<script src="web.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
